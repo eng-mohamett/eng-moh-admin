@@ -1,0 +1,9 @@
+"use client";
+import { FormEvent, useState } from "react";
+import { createClient } from "@/lib/supabase/client";
+import { useRouter } from "next/navigation";
+export default function LoginPage() {
+  const router = useRouter(); const [email,setEmail]=useState(""); const [password,setPassword]=useState(""); const [busy,setBusy]=useState(false); const [error,setError]=useState("");
+  async function submit(e:FormEvent){e.preventDefault();setBusy(true);setError("");const supabase=createClient();const {error}=await supabase.auth.signInWithPassword({email,password});if(error){setError(error.message);setBusy(false);return;}router.replace("/");router.refresh();}
+  return <main className="login"><form className="login-card" onSubmit={submit}><div className="eyebrow">ENGMOH CONTROL CENTER</div><h1 className="heading" style={{marginTop:10}}>Welcome back</h1><p className="muted">Sign in with your approved admin account.</p>{error&&<div className="notice error">{error}</div>}<div className="field" style={{marginTop:24}}><label>Email</label><input className="input" type="email" autoComplete="email" required value={email} onChange={e=>setEmail(e.target.value)}/></div><div className="field"><label>Password</label><input className="input" type="password" autoComplete="current-password" required value={password} onChange={e=>setPassword(e.target.value)}/></div><button className="btn primary" style={{width:"100%",marginTop:8}} disabled={busy}>{busy?"Signing in…":"Sign in"}</button><p className="muted" style={{fontSize:12,marginTop:18}}>Access is restricted to users listed in the Supabase admin_users table.</p></form></main>;
+}
