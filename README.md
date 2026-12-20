@@ -26,7 +26,7 @@ A private portfolio and business-management dashboard built with Next.js, TypeSc
 - Keep the service-role key out of source control and all `NEXT_PUBLIC_*` variables.
 
 ## Deployment
-The app is configured for Vercel. Add the two environment variables above to Production, Preview, and Development before deploying.
+The app is linked to the Vercel project `eng-moh-admin-git`; pushes to `main` trigger production deployments automatically. The Vercel project has `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` configured for Production, Preview, and Development.
 
 ## Existing backend
 This dashboard uses the existing `eng-moh-portfolio` Supabase project and its current tables and policies. It does not alter the portfolio GitHub repository.
