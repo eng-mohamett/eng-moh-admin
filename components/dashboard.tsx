@@ -42,10 +42,11 @@ export default function Dashboard({email}:{email:string}) {
  }
  useEffect(()=>{void load();},[section]);
  const filtered=rows.filter(r=>JSON.stringify(r).toLowerCase().includes(search.toLowerCase()));
- function openNew(){setDraft(Object.fromEntries((config??[]).map(f=>[f.key,f.type==="boolean"?true:""])));setModal(null);}
+ function openNew(){if(isSingle&&rows[0]){openEdit(rows[0]);return;}setDraft(Object.fromEntries((config??[]).map(f=>[f.key,f.type==="boolean"?true:""])));setModal(null);}
  function openEdit(row:Row){setDraft({...row});setModal(row);}
  async function save(e:React.FormEvent){e.preventDefault();setBusy(true);setMessage("");let payload={...draft};for(const k of ["id","created_at","updated_at"])delete payload[k];let result;
-  if(isSingle){result=await supabase.from(section).upsert(payload).select();}
+  if(isSingle&&modal){result=await supabase.from(section).update(payload).eq("id",modal.id).select();}
+  else if(isSingle){result=await supabase.from(section).insert(payload).select();}
   else if(modal){result=await supabase.from(section).update(payload).eq("id",modal.id).select();}
   else {result=await supabase.from(section).insert(payload).select();}
   if(result.error)setMessage(result.error.message);else{setModal(false);await load();setMessage("Saved successfully.");}setBusy(false);
