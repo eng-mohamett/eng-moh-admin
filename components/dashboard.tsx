@@ -12,6 +12,8 @@ const sections = [
   {id:"clients",label:"Clients",icon:Users},
   {id:"work_projects",label:"Work projects",icon:BriefcaseBusiness},
   {id:"documents",label:"Quotes & invoices",icon:FileText},
+  {id:"document_items",label:"Document line items",icon:FileText},
+  {id:"payments",label:"Payments",icon:FileText},
   {id:"admin_settings",label:"Business settings",icon:Settings}
 ] as const;
 const fields:Record<string,{key:string,label:string,type?:string}[]> = {
@@ -21,9 +23,11 @@ const fields:Record<string,{key:string,label:string,type?:string}[]> = {
   clients:[{key:"name",label:"Name"},{key:"company",label:"Company"},{key:"email",label:"Email"},{key:"phone",label:"Phone"},{key:"address",label:"Address"},{key:"notes",label:"Notes",type:"textarea"}],
   work_projects:[{key:"name",label:"Project name"},{key:"service_type",label:"Service type"},{key:"status",label:"Status"},{key:"start_date",label:"Start date",type:"date"},{key:"deadline",label:"Deadline",type:"date"},{key:"notes",label:"Notes",type:"textarea"}],
   documents:[{key:"document_number",label:"Document number"},{key:"type",label:"Type"},{key:"client_id",label:"Client ID"},{key:"project_id",label:"Project ID"},{key:"status",label:"Status"},{key:"issue_date",label:"Issue date",type:"date"},{key:"due_date",label:"Due date",type:"date"},{key:"currency",label:"Currency"},{key:"total",label:"Total",type:"number"},{key:"notes",label:"Notes",type:"textarea"}],
+  document_items:[{key:"document_id",label:"Document ID"},{key:"service",label:"Service"},{key:"description",label:"Description",type:"textarea"},{key:"quantity",label:"Quantity",type:"number"},{key:"rate",label:"Rate",type:"number"},{key:"sort_order",label:"Sort order",type:"number"}],
+  payments:[{key:"document_id",label:"Document ID"},{key:"amount",label:"Amount",type:"number"},{key:"paid_at",label:"Paid at",type:"date"},{key:"method",label:"Payment method"},{key:"reference",label:"Reference"},{key:"notes",label:"Notes",type:"textarea"}],
   admin_settings:[{key:"business_name",label:"Business name"},{key:"business_email",label:"Business email"},{key:"business_phone",label:"Business phone"},{key:"business_address",label:"Business address"},{key:"currency",label:"Currency"},{key:"logo_url",label:"Logo URL"}]
 };
-const titles:Record<string,string>={site_profile:"Profile",projects:"Portfolio projects",skills:"Skills",contact_messages:"Contact messages",clients:"Clients",work_projects:"Work projects",documents:"Quotes, invoices & receipts",admin_settings:"Business settings"};
+const titles:Record<string,string>={site_profile:"Profile",projects:"Portfolio projects",skills:"Skills",contact_messages:"Contact messages",clients:"Clients",work_projects:"Work projects",documents:"Quotes, invoices & receipts",admin_settings:"Business settings",document_items:"Document line items",payments:"Payments"};
 export default function Dashboard({email}:{email:string}) {
  const supabase=useMemo(()=>createClient(),[]); const [section,setSection]=useState("overview"); const [rows,setRows]=useState<Row[]>([]); const [counts,setCounts]=useState<Record<string,number>>({}); const [loading,setLoading]=useState(false); const [search,setSearch]=useState(""); const [modal,setModal]=useState<Row|null|false>(false); const [draft,setDraft]=useState<Row>({}); const [message,setMessage]=useState(""); const [busy,setBusy]=useState(false);
  const config=fields[section]; const isSingle=section==="site_profile"||section==="admin_settings";
@@ -32,7 +36,8 @@ export default function Dashboard({email}:{email:string}) {
   if(section==="overview"){
    const tables=["projects","skills","contact_messages","clients","work_projects","documents"];const entries=await Promise.all(tables.map(async t=>{const {count}=await supabase.from(t).select("*",{count:"exact",head:true});return [t,count??0] as const;}));setCounts(Object.fromEntries(entries));setRows([]);setLoading(false);return;
   }
-  const query=supabase.from(section).select("*").order(section==="site_profile"||section==="admin_settings"?"id":"created_at",{ascending:false}).limit(100);
+  const orderField=section==="site_profile"||section==="admin_settings"?"id":section==="document_items"?"sort_order":section==="payments"?"paid_at":"created_at";
+  const query=supabase.from(section).select("*").order(orderField,{ascending:section==="document_items"}).limit(100);
   const {data,error}=await query;if(error){setMessage(error.message);setRows([]);}else setRows(data??[]);setLoading(false);
  }
  useEffect(()=>{void load();},[section]);
