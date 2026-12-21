@@ -5,7 +5,7 @@ import {
   LayoutDashboard, Users, FolderKanban, FileText, ChartNoAxesCombined, Settings,
   UserRound, BriefcaseBusiness, Wrench, Mail, Menu, X, LogOut, Search, Plus,
   ChevronRight, Moon, Bell, Pencil, Trash2, Eye, Download, Check, ArrowLeft,
-  CalendarDays, CircleDollarSign, Receipt, RefreshCw, Wallet, Clock3
+  CalendarDays, CircleDollarSign, Receipt, RefreshCw, Wallet, Clock3, Sun
 } from "lucide-react";
 
 type Row = Record<string, any>;
@@ -30,6 +30,9 @@ const statusClass=(s:string)=>s==="Done"||s==="Paid"||s==="Accepted"? "status-gr
 
 export default function Dashboard({email}:{email:string}) {
  const db=useMemo(()=>createClient(),[]);
+ const [theme,setTheme]=useState<"light"|"dark">("light");
+ useEffect(()=>{const saved=localStorage.getItem("engmoh-admin-theme")==="dark"?"dark":"light";setTheme(saved);document.documentElement.dataset.theme=saved;},[]);
+ function toggleTheme(){const next=theme==="dark"?"light":"dark";setTheme(next);document.documentElement.dataset.theme=next;localStorage.setItem("engmoh-admin-theme",next);}
  const [page,setPage]=useState("overview"),[mobile,setMobile]=useState(false),[collapsed,setCollapsed]=useState(false);
  const [clients,setClients]=useState<Row[]>([]),[projects,setProjects]=useState<Row[]>([]),[docs,setDocs]=useState<Row[]>([]),[items,setItems]=useState<Row[]>([]),[payments,setPayments]=useState<Row[]>([]);
  const [profile,setProfile]=useState<Row|null>(null),[skills,setSkills]=useState<Row[]>([]),[portfolioProjects,setPortfolioProjects]=useState<Row[]>([]),[messages,setMessages]=useState<Row[]>([]),[settings,setSettings]=useState<Row|null>(null);
@@ -134,7 +137,7 @@ export default function Dashboard({email}:{email:string}) {
    <div className="sidebar-bottom"><div className="user-avatar">{email.slice(0,1).toUpperCase()}</div><div className="user-copy"><b>{email}</b><small>Owner · Administrator</small></div><button className="icon-btn logout-btn" onClick={signOut} title="Sign out"><LogOut size={16}/></button></div>
   </aside>
   <main className="main-area">
-   <header className="topbar"><div className="topbar-left"><button className="icon-btn mobile-menu" onClick={()=>setMobile(true)}><Menu size={20}/></button><h1>{activeTitle}</h1></div><div className="topbar-actions"><div className="global-search"><Search size={16}/><input placeholder="Search..." value={search} onChange={e=>setSearch(e.target.value)}/></div><button className="icon-btn" title="Appearance"><Moon size={18}/></button><button className="icon-btn notification-btn" title="Notifications"><Bell size={18}/></button></div></header>
+   <header className="topbar"><div className="topbar-left"><button className="icon-btn mobile-menu" onClick={()=>setMobile(true)}><Menu size={20}/></button><h1>{activeTitle}</h1></div><div className="topbar-actions"><div className="global-search"><Search size={16}/><input placeholder="Search..." value={search} onChange={e=>setSearch(e.target.value)}/></div><button className="icon-btn" title={theme==="dark"?"Switch to light mode":"Switch to dark mode"} aria-label={theme==="dark"?"Switch to light mode":"Switch to dark mode"} onClick={toggleTheme}>{theme==="dark"?<Sun size={18}/>:<Moon size={18}/>}</button><button className="icon-btn notification-btn" title="Notifications"><Bell size={18}/></button></div></header>
    <div className="page-content">
     {notice&&<div className="notice"><span>{notice}</span><button onClick={()=>setNotice("")}><X size={15}/></button></div>}
     {loading&&<div className="loading-line">Refreshing workspace…</div>}
