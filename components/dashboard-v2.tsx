@@ -52,7 +52,7 @@ export default function Dashboard({email}:{email:string}) {
    db.from("admin_settings").select("*").limit(1).maybeSingle()
   ]);
   const errors=[c,p,d,it,pa,pr,sk,pp,msg,st].filter(x=>x.error);
-  if(errors.length)setNotice(errors[0].error.message);
+  if(errors.length)setNotice(errors[0]?.error?.message??"Some dashboard data could not be loaded.");
   setClients(c.data??[]);setProjects(p.data??[]);setDocs(d.data??[]);setItems(it.data??[]);setPayments(pa.data??[]);
   setProfile(pr.data);setSkills(sk.data??[]);setPortfolioProjects(pp.data??[]);setMessages(msg.data??[]);setSettings(st.data);
   setLoading(false);
